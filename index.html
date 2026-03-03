@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Put-Call Parity Arbitrage Trainer</title>
+    <meta name="description"
+        content="Train your options trading skills by spotting put-call parity arbitrage opportunities in live orderbooks." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+        href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body>
+    <!-- Ambient background glow -->
+    <div class="bg-glow bg-glow-1"></div>
+    <div class="bg-glow bg-glow-2"></div>
+
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-left">
+                <div class="logo">
+                    <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+                        <rect x="2" y="2" width="10" height="10" rx="2" fill="#00e5a0" opacity="0.9" />
+                        <rect x="16" y="2" width="10" height="10" rx="2" fill="#ff4d6a" opacity="0.9" />
+                        <rect x="2" y="16" width="10" height="10" rx="2" fill="#4d9fff" opacity="0.9" />
+                        <rect x="16" y="16" width="10" height="10" rx="2" fill="#ffc44d" opacity="0.9" />
+                    </svg>
+                    <h1>PCP Arbitrage Trainer</h1>
+                </div>
+                <span class="subtitle">Put-Call Parity · Spot the Arb</span>
+            </div>
+            <div class="header-right">
+                <div class="stats-bar">
+                    <div class="stat" id="stat-round">
+                        <span class="stat-label">Round</span>
+                        <span class="stat-value" id="round-number">0</span>
+                    </div>
+                    <div class="stat" id="stat-streak">
+                        <span class="stat-label">Streak</span>
+                        <span class="stat-value" id="streak-count">0</span>
+                    </div>
+                    <div class="stat" id="stat-best">
+                        <span class="stat-label">Best Time</span>
+                        <span class="stat-value" id="best-time">--</span>
+                    </div>
+                </div>
+                <div class="timer-container" id="timer-container">
+                    <div class="timer-ring">
+                        <svg viewBox="0 0 60 60" width="60" height="60">
+                            <circle cx="30" cy="30" r="26" fill="none" stroke="rgba(255,255,255,0.06)"
+                                stroke-width="3" />
+                            <circle id="timer-ring-progress" cx="30" cy="30" r="26" fill="none" stroke="#00e5a0"
+                                stroke-width="3" stroke-dasharray="163.36" stroke-dashoffset="0" stroke-linecap="round"
+                                transform="rotate(-90 30 30)" />
+                        </svg>
+                        <span class="timer-text" id="timer-display">0.0s</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Parameters Bar -->
+        <div class="params-bar" id="params-bar">
+            <div class="param">
+                <span class="param-label">Underlying</span>
+                <span class="param-value" id="param-underlying">--</span>
+            </div>
+            <div class="param">
+                <span class="param-label">Strike (K)</span>
+                <span class="param-value" id="param-strike">--</span>
+            </div>
+            <div class="param parity-eq">
+                <span class="param-label">Parity</span>
+                <span class="param-value equation">C + K = P + S</span>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <main class="main-content" id="main-content">
+            <!-- Landing Screen -->
+            <div class="landing-screen" id="landing-screen">
+                <div class="landing-card">
+                    <div class="landing-icon">
+                        <svg width="80" height="80" viewBox="0 0 80 80" fill="none">
+                            <circle cx="40" cy="40" r="38" stroke="url(#grad1)" stroke-width="2" fill="none"
+                                opacity="0.5" />
+                            <path d="M25 40 L35 50 L55 30" stroke="#00e5a0" stroke-width="3" stroke-linecap="round"
+                                stroke-linejoin="round" fill="none" />
+                            <defs>
+                                <linearGradient id="grad1" x1="0" y1="0" x2="80" y2="80">
+                                    <stop offset="0%" stop-color="#00e5a0" />
+                                    <stop offset="100%" stop-color="#4d9fff" />
+                                </linearGradient>
+                            </defs>
+                        </svg>
+                    </div>
+                    <h2>Ready to Trade?</h2>
+                    <p>You'll see three orderbooks: <strong>Spot</strong>, <strong>Call</strong>, and
+                        <strong>Put</strong>. One of them contains a <em>put-call parity</em> arbitrage. Find the arb as
+                        fast as you can!
+                    </p>
+                    <div class="landing-formula">
+                        <span class="formula-text">C + K = P + S</span>
+                        <span class="formula-caption">If this doesn't hold at the best bid/ask, there's free
+                            money.</span>
+                    </div>
+                    <div class="difficulty-selector">
+                        <span class="difficulty-label">Difficulty</span>
+                        <div class="difficulty-buttons">
+                            <button class="diff-btn active" data-diff="easy" id="diff-easy">Easy</button>
+                            <button class="diff-btn" data-diff="medium" id="diff-medium">Medium</button>
+                            <button class="diff-btn" data-diff="hard" id="diff-hard">Hard</button>
+                        </div>
+                    </div>
+                    <button class="btn-primary btn-start" id="btn-start">
+                        <span>Start Round</span>
+                        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                            <path d="M7 4l9 6-9 6V4z" fill="currentColor" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Game Screen -->
+            <div class="game-screen hidden" id="game-screen">
+                <!-- Orderbooks -->
+                <div class="orderbooks-row">
+                    <div class="orderbook-panel" id="ob-spot">
+                        <div class="ob-header">
+                            <div class="ob-badge spot">SPOT</div>
+                            <span class="ob-title" id="ob-spot-title">Underlying</span>
+                        </div>
+                        <div class="ob-table-wrap">
+                            <div class="ob-columns">
+                                <div class="ob-col-header">
+                                    <span>Qty</span><span>Bid</span><span>Ask</span><span>Qty</span>
+                                </div>
+                                <div class="ob-rows" id="ob-spot-rows"></div>
+                            </div>
+                        </div>
+                        <div class="ob-spread" id="ob-spot-spread"></div>
+                    </div>
+
+                    <div class="orderbook-panel" id="ob-call">
+                        <div class="ob-header">
+                            <div class="ob-badge call">CALL</div>
+                            <span class="ob-title" id="ob-call-title">Call Option</span>
+                        </div>
+                        <div class="ob-table-wrap">
+                            <div class="ob-columns">
+                                <div class="ob-col-header">
+                                    <span>Qty</span><span>Bid</span><span>Ask</span><span>Qty</span>
+                                </div>
+                                <div class="ob-rows" id="ob-call-rows"></div>
+                            </div>
+                        </div>
+                        <div class="ob-spread" id="ob-call-spread"></div>
+                    </div>
+
+                    <div class="orderbook-panel" id="ob-put">
+                        <div class="ob-header">
+                            <div class="ob-badge put">PUT</div>
+                            <span class="ob-title" id="ob-put-title">Put Option</span>
+                        </div>
+                        <div class="ob-table-wrap">
+                            <div class="ob-columns">
+                                <div class="ob-col-header">
+                                    <span>Qty</span><span>Bid</span><span>Ask</span><span>Qty</span>
+                                </div>
+                                <div class="ob-rows" id="ob-put-rows"></div>
+                            </div>
+                        </div>
+                        <div class="ob-spread" id="ob-put-spread"></div>
+                    </div>
+                </div>
+
+                <!-- Answer Section -->
+                <div class="answer-section" id="answer-section">
+                    <h3 class="answer-title">Identify the Arbitrage</h3>
+                    <p class="answer-hint" id="answer-hint">Select your trades below. Remember: C + K = P + S</p>
+
+                    <div class="trade-selectors">
+                        <div class="trade-selector">
+                            <label>Spot</label>
+                            <div class="toggle-group" id="toggle-spot">
+                                <button class="toggle-btn" data-action="buy" id="spot-buy">Buy</button>
+                                <button class="toggle-btn" data-action="none" id="spot-none">—</button>
+                                <button class="toggle-btn" data-action="sell" id="spot-sell">Sell</button>
+                            </div>
+                        </div>
+                        <div class="trade-selector">
+                            <label>Call</label>
+                            <div class="toggle-group" id="toggle-call">
+                                <button class="toggle-btn" data-action="buy" id="call-buy">Buy</button>
+                                <button class="toggle-btn" data-action="none" id="call-none">—</button>
+                                <button class="toggle-btn" data-action="sell" id="call-sell">Sell</button>
+                            </div>
+                        </div>
+                        <div class="trade-selector">
+                            <label>Put</label>
+                            <div class="toggle-group" id="toggle-put">
+                                <button class="toggle-btn" data-action="buy" id="put-buy">Buy</button>
+                                <button class="toggle-btn" data-action="none" id="put-none">—</button>
+                                <button class="toggle-btn" data-action="sell" id="put-sell">Sell</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="answer-actions">
+                        <button class="btn-primary btn-submit" id="btn-submit" disabled>
+                            <span>Submit Answer</span>
+                        </button>
+                        <button class="btn-noarb" id="btn-noarb">
+                            <span>No Arbitrage</span>
+                        </button>
+                        <button class="btn-secondary btn-skip" id="btn-skip">
+                            <span>Show Answer</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Result Overlay -->
+                <div class="result-overlay hidden" id="result-overlay">
+                    <div class="result-card" id="result-card">
+                        <div class="result-icon" id="result-icon"></div>
+                        <h3 id="result-title"></h3>
+                        <p id="result-message"></p>
+                        <div class="result-details" id="result-details"></div>
+                        <button class="btn-primary btn-next" id="btn-next">Next Round</button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
